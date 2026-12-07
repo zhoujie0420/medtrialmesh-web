@@ -1,0 +1,125 @@
+{
+  "profile_version": "0.3",
+  "profile": "worldwide-agentic-web-mvp-0.3",
+  "name": "MedTrialMesh Web",
+  "brand": "MedTrialMesh Web — Browser-Native Biomedical Clinical Trials & FDA Safety Mesh",
+  "network": "medtrial_mesh",
+  "entry_agent": "medtrial_front_agent",
+  "network_path": "./medtrial_mesh.network.json",
+  "capabilities": [
+    "clinical_trials_search",
+    "fda_label_audit",
+    "pubmed_citation_lookup",
+    "cross_site_peer_handoff"
+  ],
+  "networks": [
+    {
+      "name": "medtrial_mesh",
+      "front_man": "medtrial_front_agent",
+      "entry_agent": "medtrial_front_agent",
+      "path": "./medtrial_mesh.network.json",
+      "hocon": "./medtrial_mesh.network.json",
+      "description": "Zero-server, browser-native 3-agent biomedical evidence mesh combining ClinicalTrials.gov v2 registry data, openFDA drug label safety audits, NCBI PubMed citations, and consent-gated peer agent handoff.",
+      "tags": [
+        "agentified-website",
+        "open-agentic-web",
+        "biomedical",
+        "clinical-trials",
+        "fda-safety",
+        "pubmed",
+        "webmcp"
+      ],
+      "sample_queries": [
+        "Search active Phase 3 Asthma Biologics trials and check tezepelumab FDA label warnings.",
+        "Audit GLP-1 Cardiology outcomes trials (semaglutide) and cardiovascular FDA safety sections.",
+        "Evaluate CAR-T Oncology clinical studies and boxed warning CRS/ICANS risk profiles.",
+        "Inspect OpenSignal Web peer manifest under the 140-character consent boundary."
+      ]
+    }
+  ],
+  "llm_router": {
+    "default_provider": "local-deterministic",
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "supported_providers": [
+      {
+        "id": "local-deterministic",
+        "name": "Zero-Key Local Orchestrator",
+        "base_url": "",
+        "requires_key": false,
+        "notes": "Deterministic browser-native orchestrator executing live ClinicalTrials.gov, openFDA, and PubMed tools with zero API key."
+      },
+      {
+        "id": "otari",
+        "name": "Mozilla Otari",
+        "base_url": "https://api.otari.ai/api/v1",
+        "requires_key": true,
+        "notes": "BYOK OpenAI-compatible router endpoint via Mozilla Otari."
+      },
+      {
+        "id": "openai",
+        "name": "OpenAI",
+        "base_url": "https://api.openai.com/v1",
+        "requires_key": true,
+        "notes": "BYOK OpenAI Chat Completions endpoint."
+      },
+      {
+        "id": "openrouter",
+        "name": "OpenRouter",
+        "base_url": "https://openrouter.ai/api/v1",
+        "requires_key": true,
+        "notes": "BYOK OpenRouter multi-model gateway."
+      },
+      {
+        "id": "ollama",
+        "name": "Ollama",
+        "base_url": "http://127.0.0.1:11434/v1",
+        "requires_key": false,
+        "notes": "Local browser-to-localhost Ollama OpenAI-compatible runtime."
+      }
+    ]
+  },
+  "allowed_peers": [
+    "https://zhoujie0420.github.io/opensignal-web/agent-manifest.json",
+    "https://zhoujie0420.github.io/quakepulse-mesh/agent-manifest.json"
+  ],
+  "peer_policy": {
+    "mode": "consent-required",
+    "max_consent_chars": 140,
+    "forward_visitor_api_keys": false,
+    "deny_origins": [],
+    "note": "Peer manifest inspection requires explicit visitor approval on a <=140-char trust boundary prompt. Visitor API keys and auth headers are strictly stripped and never forwarded."
+  },
+  "safety_disclaimer": "Research & informatics synthesis only. MedTrialMesh Web does not provide medical advice, clinical diagnosis, or prescribing guidance.",
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "medtrial_mesh",
+    "front_man": "medtrial_front_agent",
+    "available": false,
+    "reason": "Zero-server static bundle; all agent routing and tool calls execute locally in the browser via ./agent-runtime.mjs."
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "runtime_module": "./agent-runtime.mjs",
+    "browser_mock": false,
+    "direct_byok": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./agent-runtime.mjs",
+    "agentTools": [
+      "clinical_trials_search",
+      "fda_label_audit",
+      "pubmed_citation_lookup",
+      "cross_site_peer_handoff"
+    ]
+  },
+  "theme": {
+    "primary": "#14b8a6",
+    "accent": "#38bdf8",
+    "surface": "#070b12"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "medtrialmesh-web",
+  "version": "0.3.0",
+  "description": "Zero-server, browser-native multi-agent biomedical evidence & clinical trial mesh conforming to Worldwide Agentic Web MVP Profile 0.3.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/agent-runtime.test.mjs",
+    "check": "node --check docs/app.js && node --check docs/agent-runtime.mjs && node --check src/agent-runtime.mjs"
+  },
+  "keywords": [
+    "open-agentic-web",
+    "worldwide-agentic-web",
+    "mvp-0.3",
+    "clinical-trials",
+    "fda-safety",
+    "pubmed",
+    "browser-native",
+    "multi-agent"
+  ],
+  "license": "MIT"
+}

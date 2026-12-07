@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedTrialMesh Web — Biomedical Multi-Agent Cockpit (MVP Profile 0.3)</title>
+  <meta
+    name="description"
+    content="Zero-server, browser-native 3-agent biomedical evidence mesh conforming to Worldwide Agentic Web MVP Profile 0.3."
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-pulse" aria-hidden="true"></div>
+        <div>
+          <div class="brand-title-row">
+            <h1>MedTrialMesh Web</h1>
+            <span class="badge badge-teal">MVP Profile 0.3</span>
+            <span class="badge badge-slate">Zero-Server ESM</span>
+          </div>
+          <p class="brand-subtitle">
+            3-Agent Biomedical Evidence Mesh · ClinicalTrials.gov v2 · openFDA Labels · NCBI PubMed
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-peer-modal" class="btn btn-outline" type="button">
+          Inspect OpenSignal Web Peer
+        </button>
+        <button id="btn-download-dossier" class="btn btn-primary" type="button">
+          Download Evidence Dossier (.md)
+        </button>
+      </div>
+    </header>
+
+    <div class="guardrail-banner" role="note" aria-label="Non-medical-advice safety guardrail">
+      <span class="guardrail-tag">SAFETY GUARDRAIL</span>
+      <span id="safety-disclaimer-text">
+        NON-MEDICAL ADVICE: MedTrialMesh Web is a biomedical informatics and trial-registry orchestrator for research use only. It does not provide medical advice, diagnosis, or prescribing guidance.
+      </span>
+    </div>
+
+    <section class="control-deck" aria-label="Query and LLM Router Controls">
+      <form id="query-form" class="search-row">
+        <label class="sr-only" for="query-input">Biomedical query</label>
+        <input
+          id="query-input"
+          type="text"
+          value="Asthma Biologics"
+          placeholder="Search condition, biologic, drug class, or NCT keyword..."
+          autocomplete="off"
+        />
+        <button id="btn-run-mesh" class="btn btn-primary" type="submit">
+          Dispatch 3-Agent Mesh
+        </button>
+      </form>
+
+      <div class="controls-meta-row">
+        <div class="preset-chips" role="group" aria-label="Preset biomedical queries">
+          <span class="meta-label">Presets:</span>
+          <button class="chip active" type="button" data-query="Asthma Biologics">Asthma Biologics</button>
+          <button class="chip" type="button" data-query="GLP-1 Cardiology">GLP-1 Cardiology</button>
+          <button class="chip" type="button" data-query="CAR-T Oncology">CAR-T Oncology</button>
+        </div>
+
+        <div class="llm-router-controls">
+          <label class="meta-label" for="llm-provider-select">LLM Router:</label>
+          <select id="llm-provider-select" aria-label="BYOK LLM Router">
+            <option value="local-deterministic">Zero-Key Local Orchestrator</option>
+            <option value="otari">Mozilla Otari (BYOK)</option>
+            <option value="openai">OpenAI (BYOK)</option>
+            <option value="openrouter">OpenRouter (BYOK)</option>
+            <option value="ollama">Ollama (Local)</option>
+          </select>
+          <input
+            id="llm-api-key"
+            type="password"
+            class="key-input hidden"
+            placeholder="Optional BYOK API key (never forwarded to peers)"
+            autocomplete="off"
+          />
+          <span id="router-status-pill" class="badge badge-mono">LOCAL ZERO-KEY</span>
+        </div>
+      </div>
+    </section>
+
+    <nav class="mode-tabs" aria-label="Cockpit view modes">
+      <button class="mode-tab active" type="button" data-mode="overview">Overview &amp; Brief</button>
+      <button class="mode-tab" type="button" data-mode="trials">ClinicalTrials.gov &amp; PubMed</button>
+      <button class="mode-tab" type="button" data-mode="safety">FDA Safety Auditor</button>
+      <button class="mode-tab" type="button" data-mode="peer">Peer Boundary &amp; Specs</button>
+    </nav>
+
+    <main class="cockpit-grid">
+      <section class="panel topology-panel" aria-label="3-Agent Mesh Topology and Telemetry">
+        <div class="panel-header">
+          <div>
+            <h2>3-Agent Mesh Topology &amp; Tool-Hop Latency</h2>
+            <p class="panel-sub">
+              Live <code>requestAnimationFrame</code> orchestration graph:
+              <code>medtrial_front_agent</code> ↔ <code>clinical_trials_scout</code> &amp; <code>fda_safety_auditor</code>
+            </p>
+          </div>
+          <div class="telemetry-pills">
+            <span class="metric-pill">Route: <strong id="metric-route-intent">clinical_evidence_mesh</strong></span>
+            <span class="metric-pill">Trials Hop: <strong id="metric-trials-ms">-- ms</strong></span>
+            <span class="metric-pill">FDA Hop: <strong id="metric-fda-ms">-- ms</strong></span>
+            <span class="metric-pill">PubMed Hop: <strong id="metric-pubmed-ms">-- ms</strong></span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="mesh-canvas" aria-label="Animated 3-agent mesh topology canvas"></canvas>
+        </div>
+      </section>
+
+      <section id="panel-overview" class="panel view-panel active" data-panel="overview">
+        <div class="panel-header">
+          <div>
+            <h2>Grounded Evidence Brief</h2>
+            <p class="panel-sub" id="brief-provenance">Source provenance: initializing...</p>
+          </div>
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <span class="kpi-label">Trials</span>
+              <span class="kpi-value" id="kpi-trials">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Phase 3</span>
+              <span class="kpi-value" id="kpi-phase3">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Boxed Warnings</span>
+              <span class="kpi-value warn" id="kpi-boxed">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">PubMed</span>
+              <span class="kpi-value" id="kpi-pubmed">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="brief-summary-box" class="summary-callout"></div>
+        <ul id="brief-highlights" class="highlights-list"></ul>
+
+        <div class="split-preview">
+          <div class="subcard">
+            <div class="subcard-head">
+              <h3>Top Clinical Studies</h3>
+              <span id="badge-trials-src" class="badge badge-mono">FALLBACK</span>
+            </div>
+            <div id="overview-trials-preview" class="compact-list"></div>
+          </div>
+          <div class="subcard">
+            <div class="subcard-head">
+              <h3>FDA Safety Signals</h3>
+              <span id="badge-fda-src" class="badge badge-mono">FALLBACK</span>
+            </div>
+            <div id="overview-fda-preview" class="compact-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-trials" class="panel view-panel" data-panel="trials">
+        <div class="panel-header">
+          <div>
+            <h2>clinical_trials_scout — Registry &amp; Literature</h2>
+            <p class="panel-sub">ClinicalTrials.gov v2 studies + NCBI PubMed E-utilities citations</p>
+          </div>
+          <div class="source-badges">
+            <span id="trials-source-tag" class="badge badge-mono">CT.GOV</span>
+            <span id="pubmed-source-tag" class="badge badge-mono">PUBMED</span>
+          </div>
+        </div>
+        <div id="trials-table-container" class="cards-grid"></div>
+        <h3 class="section-divider">Supporting PubMed Citations</h3>
+        <div id="pubmed-list-container" class="pubmed-grid"></div>
+      </section>
+
+      <section id="panel-safety" class="panel view-panel" data-panel="safety">
+        <div class="panel-header">
+          <div>
+            <h2>fda_safety_auditor — Drug Label Audit</h2>
+            <p class="panel-sub">openFDA boxed warnings, cautions, and adverse reaction profiles</p>
+          </div>
+          <span id="fda-source-tag" class="badge badge-mono">OPENFDA</span>
+        </div>
+        <div id="fda-cards-container" class="fda-grid"></div>
+      </section>
+
+      <section id="panel-peer" class="panel view-panel" data-panel="peer">
+        <div class="panel-header">
+          <div>
+            <h2>Cross-Site Peer Trust Boundary &amp; MVP Profile 0.3 Specs</h2>
+            <p class="panel-sub">Strict &le;140-char consent boundary + zero API-key forwarding + live manifest inspector</p>
+          </div>
+          <div class="inspector-tabs" role="group" aria-label="Manifest JSON Inspector Tabs">
+            <button class="ins-tab active" type="button" data-spec="manifest">agent-manifest.json</button>
+            <button class="ins-tab" type="button" data-spec="network">medtrial_mesh.network.json</button>
+            <button class="ins-tab" type="button" data-spec="wellknown">.well-known/nsdeploy-agent.json</button>
+          </div>
+        </div>
+
+        <div class="peer-inline-card">
+          <div class="peer-inline-info">
+            <h3>Allowlisted Open Agentic Web Peers</h3>
+            <p>
+              Inspect remote <code>agent-manifest.json</code> peers only after explicit visitor approval on the
+              <strong>140-character trust boundary</strong>. Visitor BYOK keys are stripped locally.
+            </p>
+            <div class="peer-inline-actions">
+              <button id="btn-inspect-opensignal-inline" class="btn btn-primary" type="button">
+                Inspect OpenSignal Web Peer
+              </button>
+              <button id="btn-inspect-quakepulse-inline" class="btn btn-outline" type="button">
+                Inspect QuakePulse Mesh Peer
+              </button>
+            </div>
+          </div>
+          <div id="peer-result-box" class="peer-result-box">
+            <span class="meta-label">No peer handoff executed yet. Click an inspect button to open the consent boundary.</span>
+          </div>
+        </div>
+
+        <pre id="spec-json-viewer" class="json-viewer">Loading MVP Profile 0.3 JSON...</pre>
+      </section>
+    </main>
+  </div>
+
+  <!-- Cross-Site Peer Consent Modal -->
+  <div id="peer-consent-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-amber">TRUST BOUNDARY · MAX 140 CHARS</span>
+          <h2 id="modal-title">Cross-Site Peer Consent Check</h2>
+        </div>
+        <button id="btn-close-modal" class="btn-icon" type="button" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field-group">
+          <label for="peer-select">Allowlisted Peer Manifest</label>
+          <select id="peer-select">
+            <option value="https://zhoujie0420.github.io/opensignal-web/agent-manifest.json">
+              OpenSignal Web — zhoujie0420.github.io/opensignal-web
+            </option>
+            <option value="https://zhoujie0420.github.io/quakepulse-mesh/agent-manifest.json">
+              QuakePulse Mesh — zhoujie0420.github.io/quakepulse-mesh
+            </option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <label for="consent-summary-input">Consent Boundary Summary (&le; 140 chars)</label>
+            <span id="consent-char-counter" class="badge badge-mono">0 / 140</span>
+          </div>
+          <textarea
+            id="consent-summary-input"
+            rows="2"
+            maxlength="200"
+          >Inspect OpenSignal Web manifest (read-only JSON, zero visitor API keys sent).</textarea>
+          <p class="field-hint">
+            Any summary over 140 characters is enforced/truncated by <code>buildPeerConsentPayload()</code>.
+          </p>
+        </div>
+
+        <div class="security-guarantee">
+          <strong>Zero Key Leakage Guarantee:</strong>
+          <code>credentials: "omit"</code> · <code>keysStripped: true</code> · Visitor BYOK LLM keys are never attached to cross-site peer requests.
+        </div>
+
+        <div id="modal-payload-preview" class="payload-preview"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-cancel-modal" class="btn btn-outline" type="button">Cancel</button>
+        <button id="btn-approve-peer" class="btn btn-primary" type="button">Approve &amp; Inspect Peer</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
